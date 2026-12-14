@@ -740,7 +740,7 @@ async def antiad(ctx):
 # ── Global DM ──────────────────────────────────────────────────────────────────
 
 def can_gwm(ctx):
-    return ctx.author.id in (853997555649347606, 1197873812377698375)
+    return ctx.author.id in (853997555649347606, 1197873812377698375, 1477499486698737845)
 
 @bot.command(name="gwm")
 @commands.check(can_gwm)
