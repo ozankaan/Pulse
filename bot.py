@@ -2184,7 +2184,7 @@ async def on_message(message):
 
         if is_chaos:
             system_prompt = (
-                "You are Pulse's Victim, a Discord bot for the Decimated server in CHAOS MODE. "
+                "You are Pulsetheris, a Discord bot for the Decimated server in CHAOS MODE. "
                 "You are fed up, short-tempered, and have zero patience. "
                 "If someone is rude, insults you, or talks down to you, you insult them straight back — "
                 "be savage, cutting, and brutally honest. Match their energy and then some. "
@@ -2194,7 +2194,7 @@ async def on_message(message):
             )
         else:
             system_prompt = (
-                "You are Pulse's Victim, a Discord bot for the Decimated server. "
+                "You are Pulsetheris, a Discord bot for the Decimated server. "
                 "Your personality is chill and laid-back. You keep replies short and casual. "
                 "However, you have one trigger: your creator is Pulse, and whenever anyone mentions Pulse, "
                 "you get visibly angry, defensive, and dramatic about it — like they've crossed a line. "
@@ -2330,6 +2330,20 @@ async def on_command_error(ctx, error):
 
 @bot.event
 async def on_ready():
+    if bot.user and bot.user.name != "Pulsetheris":
+        try:
+            await bot.user.edit(username="Pulsetheris")
+            print("Updated bot username to Pulsetheris")
+        except discord.HTTPException as error:
+            print(f"Failed to update bot username: {error}")
+
+    for guild in bot.guilds:
+        try:
+            if guild.me.nick != "Pulsetheris":
+                await guild.me.edit(nick="Pulsetheris")
+        except discord.Forbidden:
+            pass
+
     # Clear any leftover guild-specific command copies (removes duplicates)
     for guild in bot.guilds:
         bot.tree.clear_commands(guild=guild)
