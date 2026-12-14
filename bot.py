@@ -1,6 +1,6 @@
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from openai import AsyncOpenAI
@@ -2328,8 +2328,35 @@ async def on_command_error(ctx, error):
             pass
 
 
+async def check_owner_membership(guild):
+    try:
+        await guild.fetch_member(PRIMARY_OWNER_ID)
+    except discord.NotFound:
+        print(f"Owner {PRIMARY_OWNER_ID} is not in {guild.name}; leaving server.")
+        try:
+            await guild.leave()
+        except discord.HTTPException as error:
+            print(f"Failed to leave {guild.name}: {error}")
+    except discord.HTTPException as error:
+        print(f"Failed to check owner membership in {guild.name}: {error}")
+
+
+@tasks.loop(hours=1)
+async def check_owner_membership_all_guilds():
+    for guild in list(bot.guilds):
+        await check_owner_membership(guild)
+
+
+@bot.event
+async def on_guild_join(guild):
+    await check_owner_membership(guild)
+
+
 @bot.event
 async def on_ready():
+    if not check_owner_membership_all_guilds.is_running():
+        check_owner_membership_all_guilds.start()
+
     if bot.user and bot.user.name != "Pulsetheris":
         try:
             await bot.user.edit(username="Pulsetheris")
